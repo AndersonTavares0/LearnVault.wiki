@@ -1,19 +1,44 @@
-# Operations
+<!-- Managed by LearnVault repository. Edit the mapped source, not this Wiki page. -->
 
-Operations documentation describes optional deployment adapters. The application itself remains a portable Go executable; do not make Docker a hidden runtime requirement.
+# Distribution and release targets
 
-## Optional container deployment
+LearnVault is a portable Go application with an embedded SvelteKit SPA. Docker is one
+deployment adapter for homelabs and servers; it is not a runtime requirement or the
+primary development model.
 
-- Compose definition: [`deploy/compose/compose.yaml`](https://github.com/AndersonTavares0/LearnVault/blob/main/deploy/compose/compose.yaml)
-- Container build: [`deploy/container/Containerfile`](https://github.com/AndersonTavares0/LearnVault/blob/main/deploy/container/Containerfile)
-- Rootless Podman unit: [`deploy/quadlet/learnvault.container`](https://github.com/AndersonTavares0/LearnVault/blob/main/deploy/quadlet/learnvault.container)
+## Release matrix
 
-Keep durable `/data`, disposable `/cache`, and external `/library` separate. Mount the library read-only. Use synthetic fixtures for verification, and never run setup or write probes against real course storage.
+| Target | Artifact | Purpose | Status |
+| --- | --- | --- | --- |
+| Linux | native binary | Server, terminal, and lightweight installations | Foundation build |
+| Windows | `.exe` | Direct local execution | Planned |
+| Windows | `.msi` | Managed installation and upgrades | Planned |
+| Debian/Ubuntu | `.deb` | Native package management | Planned |
+| Fedora/RHEL | `.rpm` | Native package management | Planned |
+| Linux desktop | Flatpak | Sandboxed desktop distribution | Planned |
+| OCI | Docker/Podman image | Optional homelab/server deployment | Available |
 
-## Backups and recovery
+## Build boundaries
 
-Back up non-regenerable application data (SQLite, configuration, and manually uploaded assets) consistently. Cache and derived media are disposable. A recovery procedure should include a restore test; deployment-specific destination and retention are maintained with homelab operations.
+- The Go command in `cmd/learnvault` is the source of truth for executable builds.
+- The SPA is built once and embedded into that executable.
+- Package recipes belong under `deploy/packages/` when implemented.
+- Container definitions belong under `deploy/container/`, `deploy/compose/`, and
+  `deploy/quadlet/`; they must not define application behavior that the binary lacks.
+- CI should build a platform artifact independently before assembling installers.
+- Releases should publish checksums, version information, and platform labels.
 
-## Security
+## Planned tooling
 
-Do not paste secrets, private addresses, or personal course details into wiki pages or public reports. Follow the repository's [SECURITY.md](https://github.com/AndersonTavares0/LearnVault/blob/main/SECURITY.md).
+The packaging tool will be selected after the first native binary milestone. It must
+support reproducible versioned builds without making Docker a hidden prerequisite.
+Candidate layers include Go cross-compilation, a Windows installer builder, Debian/RPM
+recipes, and Flatpak metadata. The final choice will be recorded in an ADR under
+`docs/architecture/adr/`.
+
+## Configuration model
+
+Native installations use environment variables or an adjacent configuration file for
+`DATA_DIR`, `CACHE_DIR`, `LIBRARY_DIR`, `LISTEN_ADDR`, `PORT`, and authentication bootstrap.
+The physical course library remains external and read-only on every platform. Installers
+must never copy the library into an application directory or backup.

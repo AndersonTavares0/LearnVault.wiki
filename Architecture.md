@@ -1,25 +1,25 @@
+<!-- Managed by LearnVault repository. Edit the mapped source, not this Wiki page. -->
+
 # Architecture
 
-LearnVault is a single portable service. The native Go executable is the source of truth; Docker Compose and rootless Podman/Quadlet are optional deployment adapters.
+LearnVault is a single portable service. It can run as a native executable or through
+an optional container adapter:
 
 ```text
-Browser
-  | HTTP / authenticated media (Range)
-  v
-Go service + embedded SvelteKit SPA
-  |-- SQLite: accounts, catalog metadata, personal study state
-  |-- cache: disposable derived files
-  `-- external course library: read-only
+Caddy (local HTTPS)
+       |
+       v
+Go HTTP service -- SQLite (/data)
+       |-- cache (/cache)
+       `-- course library (/library:ro)
 ```
 
-## Repository boundaries
+The SvelteKit application is built as a static SPA and embedded into the Go binary. The Go service owns authentication, authorization, catalog persistence, and authenticated media delivery.
 
-- `cmd/learnvault/`: executable entry point and embedded SPA output
-- `internal/`: backend packages not exposed as public Go libraries
-- `web/src/`: SvelteKit frontend source
-- `deploy/`: optional container and platform packaging definitions
-- `testdata/`: synthetic fixtures only
+The physical library is external and read-only. SQLite contains metadata and personal study state, not course media. Cache and derived media are disposable. Admin actions are explicit; the application does not silently rescan at startup.
 
-The catalog scan reads filesystem metadata and does not mutate the library. Persistent application data, disposable cache, and external course media are separate. Admin actions should be explicit; avoid hidden startup work.
+Rootless Podman with Quadlet and Docker Compose are deployment adapters for the homelab,
+not application dependencies. Native desktop and server builds remain first-class.
+Durable application data and disposable cache use separate locations in every adapter.
 
-Canonical detail: [architecture document](https://github.com/AndersonTavares0/LearnVault/blob/main/docs/architecture.md).
+See [distribution](../operations/distribution.md) for executable and package targets.

@@ -1,23 +1,71 @@
-# Roadmap
+<!-- Managed by LearnVault repository. Edit the mapped source, not this Wiki page. -->
 
-The canonical, reviewed roadmap is [`ROADMAP.md`](https://github.com/AndersonTavares0/LearnVault/blob/main/ROADMAP.md). This page summarizes its sequence; GitHub Issues contain scoped work and Milestones group release outcomes.
+# LearnVault roadmap
 
-## Current foundation
+This roadmap is the durable product summary. It is intentionally outcome-oriented;
+implementation details belong in linked GitHub Issues and pull requests.
 
-Portable Go service, embedded SvelteKit SPA, local admin authentication, SQLite migrations, explicit read-only catalog scan, authenticated catalog/media APIs, CI, and optional OCI deployment baseline.
+## Current — foundation and catalog
 
-## Next: usable study loop
+- [x] Go service with embedded SvelteKit SPA
+- [x] Local admin bootstrap and secure sessions
+- [x] SQLite migrations and catalog persistence
+- [x] Explicit read-only library scan
+- [x] Authenticated catalog and Range-capable media endpoint
+- [x] Reproducible Docker/Podman deployment baseline
+- [x] CI, release automation, and repository governance
 
-Course detail and lesson navigation, player/subtitles/materials, per-user progress and resume, completion/history dashboard, and admin course permissions.
+## Next — usable study loop
 
-## Interface: mesa de estudo
+- [ ] Course detail and lesson navigation
+- [ ] Direct-play player with subtitle/material links
+- [ ] Individual progress and resume position
+- [ ] Mark lesson complete and recent-history dashboard
+- [ ] Admin course-access permissions for multiple local users
 
-Persistent desktop navigation with a mobile equivalent, continue-studying first, player-centered study canvas, clear catalog/course states, and tested accessibility. The visual identity remains original to LearnVault.
+## Interface — mesa de estudo
 
-## Distribution: portable first
+- [ ] Establish persistent desktop sidebar and mobile navigation
+- [ ] Prioritize “Continuar estudando” on the home screen
+- [ ] Build the player as the primary study canvas with a lesson index
+- [ ] Add course covers, meaningful empty states, loading states, and recovery states
+- [ ] Validate keyboard navigation, focus visibility, contrast, reduced motion, and screen-reader labels
+- [ ] Keep the visual identity original: blue-petroleum, dark ink, cool paper, and lime signal
 
-Versioned native executable, then Windows `.exe`/`.msi`, Linux `.deb`/`.rpm`, and Flatpak. Add checksums, provenance, and signing where credentials allow. Docker/Podman remain optional adapters, not prerequisites.
+## Then — richer library experience
 
-## Later
+- [ ] Generated and manual course covers
+- [ ] Remux-on-demand cache for incompatible media
+- [ ] Search across catalog, materials, and notes
+- [ ] Favorites and timestamped notes
+- [ ] Responsive “mesa de estudo” navigation and accessibility polish
 
-Search, covers, timestamped notes, remux-on-demand, optional Whisper, restore-tested backups, and homelab deployment. `/mnt/cursos` remains external and read-only throughout.
+## Distribution — portable first
+
+- [ ] Keep the core application buildable without Docker or Podman
+- [ ] Publish versioned Windows `.exe` artifacts
+- [ ] Package Windows installers as `.msi`
+- [ ] Publish Linux `.deb` packages
+- [ ] Publish Linux `.rpm` packages
+- [ ] Publish a Flatpak bundle and metadata
+- [ ] Sign desktop artifacts where platform credentials are available
+- [ ] Generate checksums and provenance metadata for every release
+- [ ] Keep Docker Compose and rootless Podman/Quadlet as optional server adapters
+
+## Later — optional intelligence and operations
+
+- [ ] On-demand Whisper integration as a separately packaged capability
+- [ ] Transcript indexing and searchable captions
+- [ ] Backup automation with retention and restore verification
+- [ ] Homelab deployment behind Caddy at `cursos.home.arpa`
+- [ ] Native mobile client after the web experience is stable
+
+## Delivery rules
+
+- Each milestone must have a clear user outcome, tests, documentation, and rollback notes.
+- Distribution targets are additive: container build failures must not block native
+  desktop development, and packaging failures must not block server builds.
+- Performance-sensitive work must include resource and cache behavior measurements.
+- No roadmap item may modify or copy the physical library; `/mnt/cursos` remains external
+  and read-only.
+- Scope changes are discussed in GitHub Issues and reflected here through a pull request.
